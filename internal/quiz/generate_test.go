@@ -3,6 +3,7 @@ package quiz
 import (
 	"fmt"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -97,6 +98,118 @@ func TestTrimOpts(t *testing.T) {
 	want := []string{"a", "b", "c", "d"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("trimOpts = %v, want %v", got, want)
+	}
+}
+
+// TestApplyPerm — детерминированный перенос по перестановке: out[i] = opts[perm[i]],
+// новая позиция верного — индекс значения correct в perm, исходный срез не меняется.
+// Кейс correct0_moves_to_pos1 проверяет реальный перенос: out[1] == opts[0].
+func TestApplyPerm(t *testing.T) {
+	base := []string{"инкапсуляция", "наследование", "полиморфизм", "композиция"}
+	cases := []struct {
+		name        string
+		correct     int
+		perm        []int
+		wantOpts    []string
+		wantCorrect int
+	}{
+		{"identity_perm", 0, []int{0, 1, 2, 3}, []string{"инкапсуляция", "наследование", "полиморфизм", "композиция"}, 0},
+		{"identity_perm_correct3_stays", 3, []int{0, 1, 2, 3}, []string{"инкапсуляция", "наследование", "полиморфизм", "композиция"}, 3},
+		{"correct0_moves_to_pos1", 0, []int{2, 0, 3, 1}, []string{"полиморфизм", "инкапсуляция", "композиция", "наследование"}, 1},
+		{"correct0_moves_to_end", 0, []int{3, 2, 1, 0}, []string{"композиция", "полиморфизм", "наследование", "инкапсуляция"}, 3},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			opts := slices.Clone(base)
+			gotOpts, gotCorrect := applyPerm(opts, c.correct, c.perm)
+			if !slices.Equal(gotOpts, c.wantOpts) {
+				t.Errorf("opts = %v, want %v (perm=%v)", gotOpts, c.wantOpts, c.perm)
+			}
+			if gotCorrect != c.wantCorrect {
+				t.Errorf("newCorrect = %d, want %d (perm=%v, correct=%d)", gotCorrect, c.wantCorrect, c.perm, c.correct)
+			}
+			if !slices.Equal(opts, base) {
+				t.Errorf("applyPerm мутировал исходный срез: %v, want %v", opts, base)
+			}
+		})
+	}
+}
+
+// TestShuffleOptions — инварианты случайного шаффла (свойства, не конкретные значения):
+// множество вариантов сохраняется без потерь и дублей, текст верного остаётся на
+// newCorrect, верный распределяется по всем 4 позициям (регрессия позиционного bias
+// «верный почти всегда A»), исходный срез не мутируется — результат в новой памяти.
+func TestShuffleOptions(t *testing.T) {
+	opts := []string{"инкапсуляция", "наследование", "полиморфизм", "композиция"}
+	sorted := slices.Clone(opts)
+	slices.Sort(sorted)
+
+	t.Run("option_set_preserved", func(t *testing.T) {
+		for i := 0; i < 25; i++ {
+			got, _ := shuffleOptions(opts, 0)
+			gotSorted := slices.Clone(got)
+			slices.Sort(gotSorted)
+			if !slices.Equal(gotSorted, sorted) {
+				t.Fatalf("вызов %d: после шаффла %v, want те же 4 варианта %v", i, got, opts)
+			}
+		}
+	})
+
+	t.Run("correct_option_moves_with_index", func(t *testing.T) {
+		for correct := 0; correct < len(opts); correct++ {
+			for i := 0; i < 25; i++ {
+				got, newCorrect := shuffleOptions(opts, correct)
+				if got[newCorrect] != opts[correct] {
+					t.Errorf("correct=%d, вызов %d: got[%d] = %q, want верный %q", correct, i, newCorrect, got[newCorrect], opts[correct])
+				}
+			}
+		}
+	})
+
+	t.Run("correct_position_spread", func(t *testing.T) {
+		const calls = 200
+		const minHits = 20 // ожидание 50 на позицию — мягкий порог против вырождения, с запасом от флейка
+		var counts [4]int
+		for i := 0; i < calls; i++ {
+			_, newCorrect := shuffleOptions(opts, 0)
+			if newCorrect < 0 || newCorrect > 3 {
+				t.Fatalf("newCorrect = %d, want 0..3", newCorrect)
+			}
+			counts[newCorrect]++
+		}
+		for pos, n := range counts {
+			if n < minHits {
+				t.Errorf("позиция %d верного (correct=0) встретилась %d раз из %d, want >= %d — вырождение в одну позицию", pos, n, calls, minHits)
+			}
+		}
+	})
+
+	t.Run("source_slice_not_mutated", func(t *testing.T) {
+		snapshot := slices.Clone(opts)
+		got, _ := shuffleOptions(opts, 0)
+		got[0] = "испорченный вариант" // результат в отдельной памяти — правка не задевает вход
+		if !slices.Equal(opts, snapshot) {
+			t.Errorf("shuffleOptions мутировал исходный срез: %v, want %v", opts, snapshot)
+		}
+	})
+}
+
+// TestShuffleOptionsChangesOrder — регресс-инвариант «верный почти всегда A»: шаффл
+// реально меняет порядок вариантов — хотя бы в половине вызовов порядок отличается
+// от исходного (при честном перемешивании совпадение с исходным порядком — вероятность
+// 1/24, ожидание ~192 изменённых из 200; порог 100 — с большим запасом).
+func TestShuffleOptionsChangesOrder(t *testing.T) {
+	opts := []string{"инкапсуляция", "наследование", "полиморфизм", "композиция"}
+	const calls = 200
+	changed := 0
+	for i := 0; i < calls; i++ {
+		got, _ := shuffleOptions(opts, 0)
+		if !slices.Equal(got, opts) {
+			changed++
+		}
+	}
+	if changed < calls/2 {
+		t.Errorf("порядок вариантов изменился в %d из %d вызовов, want >= %d", changed, calls, calls/2)
 	}
 }
 

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math/rand/v2"
 	"strconv"
 	"strings"
 	"time"
@@ -96,6 +97,7 @@ func (g *Generator) Generate(ctx context.Context, chatID int64) (*Question, erro
 			if _, dup := seenText[normalizeKey(raw.Question)]; dup {
 				continue
 			}
+			raw.Options, raw.Correct = shuffleOptions(raw.Options, raw.Correct)
 			ok, err := g.verifyAnswer(ctx, raw)
 			if err != nil || !ok {
 				continue
@@ -220,6 +222,32 @@ func trimOpts(opts []string) []string {
 		out = append(out, strings.TrimSpace(o))
 	}
 	return out
+}
+
+// applyPerm переносит варианты по перестановке (out[i] = opts[perm[i]]) и возвращает
+// новую позицию верного — индекс i, для которого perm[i] == correct. Чистая функция,
+// исходный срез не меняется.
+func applyPerm(opts []string, correct int, perm []int) ([]string, int) {
+	out := make([]string, len(perm))
+	newCorrect := correct
+	for i, src := range perm {
+		out[i] = opts[src]
+		if src == correct {
+			newCorrect = i
+		}
+	}
+	return out, newCorrect
+}
+
+// shuffleOptions равномерно перемешивает варианты и пересчитывает индекс верного.
+// Зачем: позиционный bias LLM — генератор и верификатор (temp=0) благоволят варианту A,
+// а few-shot пример в quiz.txt содержит correct:0, поэтому без шаффла почти все
+// опубликованные вопросы имеют верным первый вариант, а сверка дополнительно выметает
+// вопросы с верным ответом не в A (selection bias). Шаффл ДО независимой сверки:
+// verifyAnswer обязан видеть уже перемешанный порядок, чтобы отбор не зависел от
+// исходной позиции верного.
+func shuffleOptions(opts []string, correct int) ([]string, int) {
+	return applyPerm(opts, correct, rand.Perm(len(opts)))
 }
 
 // buildSeenKeys собирает множество нормализованных текстов вопросов окна since
