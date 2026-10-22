@@ -1,57 +1,101 @@
 package moderation
 
 import (
-	"strconv"
-	"strings"
+	"slices"
 	"testing"
 )
 
-// TestGenCaptcha — 4 уникальных варианта, верный индекс указывает на реальный ответ выражения.
-func TestGenCaptcha(t *testing.T) {
+// TestGateQuestionsPool — структурные инварианты пула: непустой текст, 4 уникальных
+// варианта, корректный индекс. Содержимое вопросов — прерогатива владельца, не ассертим.
+func TestGateQuestionsPool(t *testing.T) {
+	if len(gateQuestions) == 0 {
+		t.Fatal("gate question pool is empty")
+	}
+	for _, q := range gateQuestions {
+		if q.text == "" {
+			t.Fatalf("empty question text: %+v", q)
+		}
+		if len(q.options) != 4 {
+			t.Fatalf("expected 4 options, got %d (%q)", len(q.options), q.options)
+		}
+		if q.correct < 0 || q.correct > 3 {
+			t.Fatalf("correct index out of range: %d (%+v)", q.correct, q)
+		}
+		uniq := map[string]int{}
+		for _, o := range q.options {
+			uniq[o]++
+		}
+		for o, n := range uniq {
+			if n > 1 {
+				t.Fatalf("duplicate option %q in %v", o, q.options)
+			}
+		}
+	}
+}
+
+// TestShuffleGateOptions — множество вариантов сохраняется, верный текст едет
+// со своим индексом, вход не мутируется.
+func TestShuffleGateOptions(t *testing.T) {
+	options := []string{"Воронеж", "Казань", "Пермь", "Тверь"}
+	wantText := options[0]
+	shuffled, correct := shuffleGateOptions(options, 0)
+	if !slices.Equal(options, []string{"Воронеж", "Казань", "Пермь", "Тверь"}) {
+		t.Fatalf("input mutated: %v", options)
+	}
+	if shuffled[correct] != wantText {
+		t.Fatalf("correct text mismatch: shuffled=%v correct=%d", shuffled, correct)
+	}
+	sorted := slices.Clone(shuffled)
+	slices.Sort(sorted)
+	sortedOrig := slices.Clone(options)
+	slices.Sort(sortedOrig)
+	if !slices.Equal(sorted, sortedOrig) {
+		t.Fatalf("option set changed: %v -> %v", options, shuffled)
+	}
+}
+
+// TestShuffleGateOptionsDistribution — верный ответ не «сидит» на позиции:
+// за 200 шаффлов каждая позиция встречается ≥20 раз (пороги с запасом ~5σ,
+// как в quiz TestShuffleOptions 2026-10-18).
+func TestShuffleGateOptionsDistribution(t *testing.T) {
+	options := []string{"Воронеж", "Казань", "Пермь", "Тверь"}
+	counts := make([]int, len(options))
 	for i := 0; i < 200; i++ {
-		expr, opts, correct := genCaptcha()
-		if len(opts) != 4 {
-			t.Fatalf("expected 4 options, got %d (%q)", len(opts), opts)
+		_, correct := shuffleGateOptions(options, 0)
+		counts[correct]++
+	}
+	for pos, n := range counts {
+		if n < 20 {
+			t.Fatalf("position %d underrepresented: %d/200 (counts=%v)", pos, n, counts)
 		}
-		if correct < 0 || correct > 3 {
-			t.Fatalf("correct index out of range: %d", correct)
+	}
+}
+
+// TestGenGateQuestion — вопрос из пула, все вопросы достижимы (500 прогонов), и после
+// шаффла кнопка correct указывает на исходно верный ТЕКСТ (ремап покрыт для всех
+// correct-индексов пула, не только нулевого).
+func TestGenGateQuestion(t *testing.T) {
+	pool := map[string]string{} // text -> верный вариант
+	for _, q := range gateQuestions {
+		pool[q.text] = q.options[q.correct]
+	}
+	picked := map[string]int{}
+	for i := 0; i < 500; i++ {
+		text, options, correct := genGateQuestion()
+		if _, ok := pool[text]; !ok {
+			t.Fatalf("question %q not from pool", text)
 		}
-		seen := make(map[int]bool, 4)
-		for _, o := range opts {
-			n, err := strconv.Atoi(o)
-			if err != nil {
-				t.Fatalf("non-numeric option %q", o)
-			}
-			if n < 0 {
-				t.Fatalf("negative option %d", n)
-			}
-			if seen[n] {
-				t.Fatalf("duplicate option %d in %v", n, opts)
-			}
-			seen[n] = true
+		picked[text]++
+		if len(options) != 4 || correct < 0 || correct > 3 {
+			t.Fatalf("bad gate question: text=%q options=%v correct=%d", text, options, correct)
 		}
-		// Проверяем арифметику выражения.
-		ns := strings.Fields(expr) // ["7", "+", "3"] | ["9", "−", "4"]
-		if len(ns) != 3 {
-			t.Fatalf("unexpected expr %q", expr)
+		if options[correct] != pool[text] {
+			t.Fatalf("correct text mismatch: text=%q got=%q want=%q", text, options[correct], pool[text])
 		}
-		a, errA := strconv.Atoi(ns[0])
-		b, errB := strconv.Atoi(ns[2])
-		if errA != nil || errB != nil {
-			t.Fatalf("parse operands %q: %v %v", expr, errA, errB)
-		}
-		var want int
-		switch ns[1] {
-		case "+":
-			want = a + b
-		case "−", "-":
-			want = a - b
-		default:
-			t.Fatalf("unknown operator %q in %q", ns[1], expr)
-		}
-		got, _ := strconv.Atoi(opts[correct])
-		if got != want {
-			t.Fatalf("expr=%q: correct option=%d, want=%d", expr, got, want)
+	}
+	for text := range pool {
+		if picked[text] == 0 {
+			t.Fatalf("question %q never picked in 500 runs", text)
 		}
 	}
 }

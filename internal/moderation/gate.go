@@ -11,13 +11,10 @@ import (
 
 	"github.com/go-telegram/bot"
 	"github.com/go-telegram/bot/models"
-	"phpbot/internal/llm"
-	"phpbot/internal/messages"
-	"phpbot/internal/prompts"
 	"phpbot/internal/users"
 )
 
-// OnNewMember — гейт новичка: мьют + капча (математика, inline-кнопки).
+// OnNewMember — гейт новичка: мьют + капча (вопрос о городе, inline-кнопки).
 // serviceMessageID — id service-сообщения «теперь в группе» (new_chat_members),
 // чтобы удалить его при кике/уходе новичка (0, если такого сообщения не было).
 func (f *Flow) OnNewMember(ctx context.Context, chatID, userID int64, username string, serviceMessageID int64) {
@@ -34,7 +31,7 @@ func (f *Flow) OnNewMember(ctx context.Context, chatID, userID int64, username s
 		slog.Error("gate mute", "err", err)
 	}
 
-	expr, options, correct := genCaptcha()
+	question, options, correct := genGateQuestion()
 	deadline := time.Now().Add(f.captchaTO)
 	gateID, err := f.repo.CreateGate(ctx, chatID, userID, username, correct, deadline)
 	if err != nil {
@@ -44,7 +41,7 @@ func (f *Flow) OnNewMember(ctx context.Context, chatID, userID int64, username s
 	if serviceMessageID != 0 {
 		_ = f.repo.SetServiceMessage(ctx, gateID, serviceMessageID)
 	}
-	text := fmt.Sprintf("Привет, %s! 👋 Подтверди, что не бот — сколько будет %s?", display, expr)
+	text := fmt.Sprintf("Привет, %s! 👋 Подтверди, что не бот: %s", display, question)
 	sent, err := f.api.SendMessage(ctx, &bot.SendMessageParams{
 		ChatID: chatID, Text: text, ReplyMarkup: gateKeyboard(gateID, options),
 	})
@@ -96,7 +93,6 @@ func (f *Flow) HandleGateCallback(ctx context.Context, cb *models.CallbackQuery)
 		newText := fmt.Sprintf("✅ %s — верно! Пиши, но без ссылок/медиа первые %d ч (анти-спам).",
 			atUser(g.Username, "новичок"), int(f.probation.Hours()))
 		f.editAndClear(ctx, g.ChatID, g.CaptchaMessageID, newText)
-		go f.postSmartWelcome(g.ChatID, g.Username)
 		return "✅ Верно!"
 	}
 
@@ -219,37 +215,6 @@ func (f *Flow) editAndClear(ctx context.Context, chatID, messageID int64, text s
 	}
 }
 
-// postSmartWelcome асинхронно постит новичку «сейчас обсуждают: <3 темы>» по недавним
-// сообщениям чата. Запускается горутиной из solved-ветки, чтобы не тормозить callback.
-// Fail-safe: любая ошибка/пустой ответ → тихий пропуск (капча уже поприветствовала).
-func (f *Flow) postSmartWelcome(chatID int64, username string) {
-	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
-	defer cancel()
-	recent, err := f.msgs.Last(ctx, chatID, 40)
-	if err != nil || len(recent) == 0 {
-		slog.Warn("smart welcome: no recent messages", "err", err)
-		return
-	}
-	system := prompts.Get(prompts.Welcome)
-	resp, _, _, err := f.llm.Chat(ctx, []llm.Message{
-		{Role: "system", Content: system},
-		{Role: "user", Content: messages.FormatContext(recent)},
-	})
-	if err != nil {
-		slog.Warn("smart welcome llm", "err", err)
-		return
-	}
-	resp = strings.TrimSpace(resp)
-	if resp == "" {
-		return
-	}
-	name := atUser(username, "новичок")
-	text := "🚀 " + name + ", добро пожаловать в «PHP-сообщество Воронеж»!\n\nСейчас тут обсуждают:\n" + resp
-	if _, err := f.api.SendMessage(ctx, &bot.SendMessageParams{ChatID: chatID, Text: text}); err != nil {
-		slog.Warn("smart welcome post", "err", err)
-	}
-}
-
 func (f *Flow) userGone(ctx context.Context, chatID, userID int64) bool {
 	return isUserGone(ctx, f.api, chatID, userID)
 }
@@ -287,48 +252,56 @@ func FullName(first, last string) string {
 }
 
 // gateClickAllowed — капча адресована конкретному новичку: засчитывается только
-// его клик. Иначе любой участник (или подельник спамера) решит мат-капчу за него
+// его клик. Иначе любой участник (или подельник спамера) решит капчу за него
 // и размотчит аккаунт.
 func gateClickAllowed(g *GateRecord, clickerID int64) bool {
 	return g != nil && g.TGUserID == clickerID && clickerID != 0
 }
 
-// genCaptcha возвращает выражение, 4 варианта ответа и индекс верного.
-func genCaptcha() (expr string, options []string, correct int) {
-	a := rand.Intn(9) + 1
-	b := rand.Intn(9) + 1
-	if a < b {
-		a, b = b, a
+// gateQuestion — статичный вопрос капчи «знаешь, куда пришёл»: ответ очевиден
+// осознанному участнику (город из названия чата), но недоступен генерик-солверам
+// ботов — у них решатель математики, а не парсер фактов сообщества.
+type gateQuestion struct {
+	text    string
+	options []string
+	correct int
+}
+
+// Пул одобрен владельцем 2026-10-22; верный ответ каждого — «Воронеж».
+var gateQuestions = []gateQuestion{
+	{"В каком городе живёт наше сообщество?", []string{"Воронеж", "Казань", "Пермь", "Тверь"}, 0},
+	{"Наш PHP-митап проходит в городе…", []string{"Саратов", "Воронеж", "Тула", "Уфа"}, 1},
+	{"Наш город — это…", []string{"Курск", "Омск", "Воронеж", "Тюмень"}, 2},
+	{"Ты пришёл в чат PHP-сообщества города…", []string{"Воронеж", "Волгоград", "Ижевск", "Курган"}, 0},
+	{"Какой город в названии этого чата?", []string{"Рязань", "Псков", "Воронеж", "Киров"}, 2},
+}
+
+// genGateQuestion возвращает случайный вопрос пула, варианты перемешаны
+// (шаффл против выучивания верного ответа по позиции кнопки; см. quiz 2026-10-18).
+// Битый correct в статичном пуле не должен делать капчу непроходимой (fail-open).
+func genGateQuestion() (string, []string, int) {
+	q := gateQuestions[rand.Intn(len(gateQuestions))]
+	options, correct := shuffleGateOptions(q.options, q.correct)
+	if correct < 0 {
+		slog.Error("gate pool: invalid correct index, fallback to 0", "text", q.text, "correct", q.correct)
+		correct = 0
 	}
-	var answer int
-	if rand.Intn(2) == 0 {
-		answer = a + b
-		expr = fmt.Sprintf("%d + %d", a, b)
-	} else {
-		answer = a - b
-		expr = fmt.Sprintf("%d − %d", a, b)
-	}
-	set := map[int]struct{}{answer: {}}
-	for len(set) < 4 {
-		d := answer + (rand.Intn(7) - 3) // -3..3
-		if d < 0 || d == answer {
-			d = answer + rand.Intn(4) + 1
+	return q.text, options, correct
+}
+
+// shuffleGateOptions возвращает перемешанную копию вариантов и индекс верного
+// ответа в ней; исходный слайс не мутируется.
+func shuffleGateOptions(options []string, correct int) ([]string, int) {
+	perm := rand.Perm(len(options))
+	out := make([]string, len(options))
+	newCorrect := -1
+	for i, p := range perm {
+		out[i] = options[p]
+		if p == correct {
+			newCorrect = i
 		}
-		set[d] = struct{}{}
 	}
-	nums := make([]int, 0, len(set))
-	for n := range set {
-		nums = append(nums, n)
-	}
-	rand.Shuffle(len(nums), func(i, j int) { nums[i], nums[j] = nums[j], nums[i] })
-	options = make([]string, len(nums))
-	for i, n := range nums {
-		options[i] = strconv.Itoa(n)
-		if n == answer {
-			correct = i
-		}
-	}
-	return expr, options, correct
+	return out, newCorrect
 }
 
 // gateKeyboard — варианты капчи, layout 2 в ряд. callback_data: gate:<id>:<opt>.

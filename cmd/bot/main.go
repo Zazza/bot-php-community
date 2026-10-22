@@ -103,7 +103,7 @@ func main() {
 	slog.Info("bot identity", "id", me.ID, "username", me.Username)
 
 	poster := tg.NewPoster(b)
-	moderFlow := moderation.NewFlow(b, llmClient, moderRepo, userRepo, msgRepo,
+	moderFlow := moderation.NewFlow(b, llmClient, moderRepo, userRepo,
 		cfg.GateEnabled, cfg.CaptchaTimeout, cfg.CaptchaMaxAttempts, cfg.Probation, cfg.AdminIDs)
 	moderFlow.Start(ctx)
 	defer moderFlow.Stop()

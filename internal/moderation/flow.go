@@ -7,11 +7,10 @@ import (
 
 	"github.com/go-telegram/bot"
 	"phpbot/internal/llm"
-	"phpbot/internal/messages"
 	"phpbot/internal/users"
 )
 
-// Flow оркестрирует гейт новичков: мьют + капча (математика, inline-кнопки) и свипер
+// Flow оркестрирует гейт новичков: мьют + капча (вопрос о городе, inline-кнопки) и свипер
 // (кик по таймауту, cleanup ушедших, снятие линк-провации). Judge/ManualCheck
 // остаются для ручной /check-проверки существующих участников.
 type Flow struct {
@@ -19,7 +18,6 @@ type Flow struct {
 	llm      *llm.LLMClient
 	repo     *Repository
 	users    *users.Repository
-	msgs     *messages.Repository
 	adminIDs map[int64]struct{}
 
 	gateEnabled bool
@@ -32,7 +30,7 @@ type Flow struct {
 }
 
 // NewFlow создаёт Flow.
-func NewFlow(api *bot.Bot, llm *llm.LLMClient, repo *Repository, usersRepo *users.Repository, msgsRepo *messages.Repository,
+func NewFlow(api *bot.Bot, llm *llm.LLMClient, repo *Repository, usersRepo *users.Repository,
 	gateEnabled bool, captchaTimeout time.Duration, maxAttempts int, probation time.Duration,
 	adminIDs []int64) *Flow {
 	amap := make(map[int64]struct{}, len(adminIDs))
@@ -44,7 +42,6 @@ func NewFlow(api *bot.Bot, llm *llm.LLMClient, repo *Repository, usersRepo *user
 		llm:         llm,
 		repo:        repo,
 		users:       usersRepo,
-		msgs:        msgsRepo,
 		adminIDs:    amap,
 		gateEnabled: gateEnabled,
 		captchaTO:   captchaTimeout,
