@@ -59,6 +59,11 @@ jobs:
           docker exec php-bot-db sh -c "$PSGL \"SELECT count(*) FROM quizzes WHERE created_at >= current_date;\""
           docker exec php-bot-db sh -c "$PSGL \"SELECT kind FROM quizzes ORDER BY id DESC LIMIT 5;\""
 
+          echo '=== quiz pool by kind / new-scheme posts / pending summaries ==='
+          docker exec php-bot-db sh -c "$PSGL \"SELECT kind, count(*) FROM quiz_items GROUP BY 1 ORDER BY 1;\""
+          docker exec php-bot-db sh -c "$PSGL \"SELECT count(*) FROM quiz_posts;\""
+          docker exec php-bot-db sh -c "$PSGL \"SELECT count(*) FROM quiz_posts WHERE resolved_at IS NULL;\""
+
           echo '=== spam_flags 24h by action ==='
           docker exec php-bot-db sh -c "$PSGL \"SELECT action, count(*) FROM spam_flags WHERE detected_at > now() - make_interval(hours => 24) GROUP BY action;\""
           REMOTE
