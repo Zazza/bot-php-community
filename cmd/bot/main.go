@@ -66,7 +66,7 @@ func main() {
 	defer dbx.Close()
 
 	llmClient := llm.NewLLMClient(cfg.LLMURL, cfg.LLMAPIKey, cfg.LLMModel, 2048, 0)     // умная: ответы /ask + модерация-судья + анти-спам (temp=0: детерминированно)
-	llmCreative := llm.NewLLMClient(cfg.LLMURL, cfg.LLMAPIKey, cfg.LLMModel, 2048, 0.9) // умная+творческая temp=0.9: генерация вопросов викторины
+	llmCreative := llm.NewLLMClient(cfg.LLMURL, cfg.LLMAPIKey, cfg.LLMModel, 2048, 0.9) // умная+творческая temp=0.9: сценарии «Дежурства»
 	llmCheap := llm.NewLLMClient(cfg.LLMURL, cfg.LLMAPIKey, cfg.LLMModelCheap, 2048, 0) // дешёвая: faq/digest/темы
 	embedder := llm.NewEmbedder(cfg.LLMURL, cfg.LLMAPIKey, cfg.EmbedModel)
 
@@ -146,7 +146,19 @@ func main() {
 	}
 
 	quizRepo := quiz.NewRepository(dbx)
-	quizSvc := quiz.New(b, llmCreative, llmClient, quizRepo, cfg.ChatIDs)
+	quizItems, err := quiz.LoadPool()
+	if err != nil {
+		slog.Error("quiz pool", "err", err)
+		os.Exit(1)
+	}
+	if err := quizRepo.SyncPool(ctx, quizItems); err != nil {
+		slog.Error("quiz pool sync", "err", err)
+		os.Exit(1)
+	}
+	// Итог холивара: LLM только группирует уже написанные аргументы (temp=0).
+	quizLLM := llm.NewLLMClient(cfg.LLMURL, cfg.LLMAPIKey, cfg.LLMModel, 2048, 0)
+	quizSvc := quiz.New(b, quizRepo, quizLLM, msgRepo, cfg.ChatIDs, quiz.Config{SummaryAfter: cfg.QuizSummaryAfter})
+	quizSvc.SetBotID(me.ID)
 	quizSched := quiz.NewScheduler(quizSvc, msgRepo, quizRepo, oncallDays)
 	annivSched := anniv.New(msgRepo, llmClient, poster, cfg.ChatIDs)
 
@@ -187,7 +199,7 @@ func main() {
 		slog.Error("faq cron start", "err", err)
 	}
 	if cfg.QuizEnabled {
-		if err := quizSched.Start(ctx, cfg.QuizCheckCron); err != nil {
+		if err := quizSched.Start(ctx, cfg.QuizCheckCron, cfg.QuizResolveCron); err != nil {
 			slog.Error("quiz cron start", "err", err)
 		}
 		defer quizSched.Stop()

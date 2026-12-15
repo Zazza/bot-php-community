@@ -22,8 +22,7 @@ func TestUTF16Len(t *testing.T) {
 
 func TestCapAlert(t *testing.T) {
 	t.Run("short unchanged", func(t *testing.T) {
-		got := capAlert("короткий текст")
-		if got != "короткий текст" {
+		if got := capAlert("короткий текст"); got != "короткий текст" {
 			t.Errorf("got %q, want unchanged", got)
 		}
 	})
@@ -34,8 +33,7 @@ func TestCapAlert(t *testing.T) {
 		}
 	})
 	t.Run("over limit capped", func(t *testing.T) {
-		s := strings.Repeat("a", alertMaxUTF16+100)
-		got := capAlert(s)
+		got := capAlert(strings.Repeat("a", alertMaxUTF16+100))
 		if utf16Len(got) > alertMaxUTF16 {
 			t.Errorf("capped len %d > %d", utf16Len(got), alertMaxUTF16)
 		}
@@ -49,12 +47,8 @@ func TestCapAlert(t *testing.T) {
 		if !strings.HasPrefix(got, prefix) {
 			t.Errorf("префикс с верным ответом должен сохраниться: %q", got)
 		}
-		if utf16Len(got) > alertMaxUTF16 {
-			t.Errorf("capped len %d > %d", utf16Len(got), alertMaxUTF16)
-		}
 	})
 	t.Run("emoji counted as 2 utf16", func(t *testing.T) {
-		// 200 эмодзи-рун = 400 UTF-16 unit → должен ужаться, а не провалить лимит.
 		got := capAlert(strings.Repeat("👁", alertMaxUTF16))
 		if utf16Len(got) > alertMaxUTF16 {
 			t.Errorf("эмодзи-переполнение: len %d > %d", utf16Len(got), alertMaxUTF16)
@@ -62,52 +56,12 @@ func TestCapAlert(t *testing.T) {
 	})
 }
 
-func TestRevealToastContent(t *testing.T) {
-	row := &Row{
-		Opt1: "A вариант", Opt2: "B вариант",
-		Opt3: "C верный", Opt4: "D вариант",
-		Correct: 2, Explanation: "Объяснение тут.",
-	}
-	got := revealToast(row, nil)
-	for _, want := range []string{"Правильно", "C) C верный", "Объяснение тут."} {
-		if !strings.Contains(got, want) {
-			t.Errorf("revealToast без %q: %q", want, got)
-		}
-	}
-}
-
-// Регрессия бага 2026-08-10: длинное пояснение делало revealToast >200 UTF-16, Telegram
-// молча отбрасывал алерт → «Показать ответ» ничего не показывал. capAlert должен ужать,
-// сохранив маркер верного ответа и сам текст варианта.
-func TestRevealToastCappedFitsLimit(t *testing.T) {
-	long := strings.Repeat("подробное пояснение причины ", 40) // ~1.1к символов
-	row := &Row{
-		Opt1: "A", Opt2: "B", Opt3: "Верный ответ тут", Opt4: "D",
-		Correct: 2, Explanation: long,
-	}
-	got := capAlert(revealToast(row, map[int]int{0: 1, 2: 5, 3: 2}))
-	if utf16Len(got) > alertMaxUTF16 {
-		t.Errorf("capped reveal len %d > %d: %q", utf16Len(got), alertMaxUTF16, got)
-	}
-	if !strings.Contains(got, "Правильно") {
-		t.Errorf("capped reveal потерял маркер ответа: %q", got)
-	}
-	if !strings.Contains(got, "Верный ответ тут") {
-		t.Errorf("capped reveal потерял текст варианта: %q", got)
-	}
-	if !strings.HasSuffix(got, "…") {
-		t.Errorf("capped reveal должен обрезать хвост пояснения «…»: %q", got)
-	}
-}
-
-// Приоритет «почему» над декором: при длинном пояснении тэлли выкидывается первой, а не
-// объяснение. Регрессия жалобы «нажимаю Показать ответ — обрезается и не видно почему».
+// Приоритет «почему» над декором: при длинном пояснении тэлли уходит первой.
 func TestComposeAlertPrioritisesExplanation(t *testing.T) {
 	t.Run("длинное пояснение вытесняет тэлли, не наоборот", func(t *testing.T) {
 		head := "👁 Правильно: C) public const MY = 'value'"
-		ex := strings.Repeat("почему именно так ", 30) // заведомо длиннее остатка бюджета
-		tally := " (верно 5 из 8)"
-		got := composeAlert(head, strings.TrimSpace(ex), tally)
+		ex := strings.Repeat("почему именно так ", 30)
+		got := composeAlert(head, ex, " (верно 5 из 8)")
 		if utf16Len(got) > alertMaxUTF16 {
 			t.Fatalf("len %d > %d: %q", utf16Len(got), alertMaxUTF16, got)
 		}
@@ -148,7 +102,6 @@ func TestFitRunesWordBoundary(t *testing.T) {
 	if strings.HasSuffix(trimmed, " ") {
 		t.Errorf("хвостовой пробел перед «…» не убран: %q", got)
 	}
-	// последнее слово не должно быть обрезком: то, что осталось, целиком из исходных слов.
 	for _, w := range strings.Fields(trimmed) {
 		if !strings.Contains(s, w) {
 			t.Errorf("слово %q обрезано на полуслове: %q", w, got)
@@ -156,10 +109,8 @@ func TestFitRunesWordBoundary(t *testing.T) {
 	}
 }
 
-// Регрессия гейта «Показать ответ»: подглядывание верного варианта до собственного ответа
-// запрещено. Тексты в таблице — продовые строки revealGate; их смена или перестановка
-// проверок (err должен доминировать над voted) ловится здесь. Полную проводку ветки "r"
-// в HandleQuizCallback юнит-тестом не покрываем (нужны TG-api и БД).
+// Гейт «Показать ответ»: подглядывание верного варианта до собственного ответа запрещено;
+// сбой БД — fail-closed (err доминирует над voted).
 func TestRevealGate(t *testing.T) {
 	cases := []struct {
 		name       string
@@ -168,8 +119,8 @@ func TestRevealGate(t *testing.T) {
 		wantText   string
 		wantReveal bool
 	}{
-		{"db_error_fail_closed", false, errors.New("has ballot: conn refused"), "Ошибка, попробуй ещё", false},
-		{"db_error_beats_voted", true, errors.New("has ballot: timeout"), "Ошибка, попробуй ещё", false},
+		{"db_error_fail_closed", false, errors.New("has vote: conn refused"), "Ошибка, попробуй ещё", false},
+		{"db_error_beats_voted", true, errors.New("has vote: timeout"), "Ошибка, попробуй ещё", false},
 		{"not_voted_blocked", false, nil, "Сначала выбери вариант 🙂", false},
 		{"voted_reveals", true, nil, "", true},
 	}

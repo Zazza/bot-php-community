@@ -48,6 +48,8 @@ type Config struct {
 	AnniversaryEnabled  bool
 	QuizCheckCron       string
 	QuizEnabled         bool
+	QuizResolveCron     string
+	QuizSummaryAfter    time.Duration
 	OnCallDays          []time.Weekday
 	OnCallEnabled       bool
 	OnCallTickCron      string
@@ -93,6 +95,8 @@ func Load() (*Config, error) {
 		AnniversaryEnabled:  envBool("PHPBOT_ANNIVERSARY_ENABLED", true),
 		QuizCheckCron:       envOr("PHPBOT_QUIZ_CHECK_CRON", "*/15 * * * *"),
 		QuizEnabled:         envBool("PHPBOT_QUIZ_ENABLED", true),
+		QuizResolveCron:     envOr("PHPBOT_QUIZ_RESOLVE_CRON", "*/10 * * * *"),
+		QuizSummaryAfter:    envDur("PHPBOT_QUIZ_SUMMARY_AFTER", 4*time.Hour),
 		OnCallEnabled:       envBool("PHPBOT_ONCALL_ENABLED", true),
 		OnCallTickCron:      envOr("PHPBOT_ONCALL_TICK_CRON", "*/2 * * * *"),
 		NewsCron:            envOr("PHPBOT_NEWS_CRON", "0 20 * * *"),

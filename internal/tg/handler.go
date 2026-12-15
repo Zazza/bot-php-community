@@ -262,11 +262,20 @@ func (h *Handlers) OnCallbackQuery(ctx context.Context, b *bot.Bot, upd *models.
 		})
 		return
 	}
-	if strings.HasPrefix(cb.Data, "quiz:") && h.quiz != nil {
-		text, showAlert := h.quiz.HandleQuizCallback(ctx, cb)
-		if text != "" {
+	if strings.HasPrefix(cb.Data, "quiz:") { // посты прежней викторины: аккуратно гасим
+		_, _ = b.AnswerCallbackQuery(ctx, &bot.AnswerCallbackQueryParams{
+			CallbackQueryID: cb.ID, Text: "Вопрос уже не активен.", ShowAlert: false,
+		})
+		return
+	}
+	if strings.HasPrefix(cb.Data, "qz:") && h.quiz != nil {
+		a, ok := h.quiz.HandleCallback(ctx, cb)
+		if !ok {
+			a.Text = "Некорректная кнопка."
+		}
+		if a.Text != "" {
 			_, _ = b.AnswerCallbackQuery(ctx, &bot.AnswerCallbackQueryParams{
-				CallbackQueryID: cb.ID, Text: text, ShowAlert: showAlert,
+				CallbackQueryID: cb.ID, Text: a.Text, ShowAlert: a.ShowAlert,
 			})
 		}
 		return
@@ -359,7 +368,7 @@ func (h *Handlers) cmdHelp(ctx context.Context, replyChatID int64) {
 /faq edit <id> <ответ> — правка ответа FAQ
 /faq build — пересобрать FAQ из истории
 /kick @user — кик пользователя
-/quiz — запостить вопрос викторины
+/quiz — запостить вопрос викторины (холивар или задача с кодом)
 /news — PHP-новости недели (релизы/пакеты/обсуждения)
 /oncall [cancel] — запустить симулятор инцидента «Дежурство» (или отменить смену)
 /announce (в личке боту) — анонс митапа со сбором спикеров
@@ -439,11 +448,11 @@ func (h *Handlers) cmdQuiz(ctx context.Context, replyChatID, dataChatID int64, m
 		return
 	}
 	go func() {
-		ctxBg, cancel := context.WithTimeout(context.Background(), replyTimeout)
+		ctxBg, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cancel()
-		if err := h.quiz.Post(ctxBg, dataChatID); err != nil {
+		if _, err := h.quiz.Post(ctxBg, dataChatID); err != nil {
 			slog.Error("quiz post", "err", err)
-			_ = SendMessage(ctxBg, h.api, replyChatID, "Не удалось собрать вопрос викторины: "+err.Error())
+			_ = SendMessage(ctxBg, h.api, replyChatID, "Не удалось запостить викторину, попробуй позже.")
 		}
 	}()
 }

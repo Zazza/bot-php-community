@@ -395,3 +395,29 @@ func FormatContext(msgs []Message) string {
 	}
 	return b.String()
 }
+
+// RepliesTo возвращает ответы в треде сообщения rootID чата (хронологически), включая
+// ответы на ответы, — до limit штук. Нужен викторине для итога холивара.
+func (r *Repository) RepliesTo(ctx context.Context, chatID, rootID int64, limit int) ([]Message, error) {
+	if limit <= 0 {
+		limit = 50
+	}
+	var rows []Message
+	if err := r.db.SelectContext(ctx, &rows, `
+		WITH RECURSIVE thread AS (
+			SELECT id, chat_id, user_id, username, text, ts, reply_to_id
+			FROM messages
+			WHERE chat_id = $1 AND reply_to_id = $2
+			UNION ALL
+			SELECT m.id, m.chat_id, m.user_id, m.username, m.text, m.ts, m.reply_to_id
+			FROM messages m
+			JOIN thread t ON m.reply_to_id = t.id AND m.chat_id = t.chat_id
+		)
+		SELECT id, chat_id, user_id, username, text, ts, reply_to_id FROM thread
+		ORDER BY ts ASC
+		LIMIT $3
+	`, chatID, rootID, limit); err != nil {
+		return nil, fmt.Errorf("replies to: %w", err)
+	}
+	return rows, nil
+}

@@ -81,6 +81,9 @@ services:
       PHPBOT_ONCALL_ENABLED: ${PHPBOT_ONCALL_ENABLED:-true}
       PHPBOT_ONCALL_DAYS: ${PHPBOT_ONCALL_DAYS:-none}
       PHPBOT_ONCALL_TICK_CRON: ${PHPBOT_ONCALL_TICK_CRON:-*/2 * * * *}
+      # Викторина на пуле готовых вопросов: итог холивара / разбор «где баг»
+      PHPBOT_QUIZ_RESOLVE_CRON: ${PHPBOT_QUIZ_RESOLVE_CRON:-*/10 * * * *}
+      PHPBOT_QUIZ_SUMMARY_AFTER: ${PHPBOT_QUIZ_SUMMARY_AFTER:-4h}
       # Логи
       TZ: ${TZ:-Europe/Moscow}
       PHPBOT_LOG_PATH: /app/logs/bot.log

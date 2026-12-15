@@ -1,0 +1,755 @@
+{
+ "debates": [
+  {
+   "id": "А1",
+   "topic": "Язык",
+   "thesis": "PHP 8 ломает язык: fn, именованные аргументы, match — каждый RFC нарушает сложившуюся систему, и язык становится всё менее последовательным.",
+   "title": "Мне не нравится то, во что превращается PHP",
+   "url": "https://habr.com/ru/articles/511266/"
+  },
+  {
+   "id": "А2",
+   "topic": "Язык",
+   "thesis": "JSON — минное поле: две библиотеки никогда не разбирают его одинаково, поэтому рассчитывать на «стандарт» наивно.",
+   "title": "Парсинг JSON — это минное поле",
+   "url": "https://habr.com/ru/companies/vk/articles/314014/"
+  },
+  {
+   "id": "А3",
+   "topic": "Язык",
+   "thesis": "Претензии к PHP пишут те, кто застрял в PHP 5. Современный PHP — один из самых быстроразвивающихся языков.",
+   "title": "PHP гораздо лучше, чем вы думаете",
+   "url": "https://habr.com/ru/articles/147257/"
+  },
+  {
+   "id": "А4",
+   "topic": "Язык",
+   "thesis": "Функции PHP невозможно выучить логикой — их можно только запомнить: порядок аргументов и возвращаемые значения непоследовательны.",
+   "title": "Жрецы программирования",
+   "url": "https://habr.com/ru/articles/110767/"
+  },
+  {
+   "id": "А5",
+   "topic": "Язык",
+   "thesis": "PHP сломан во всём: язык, экосистема, сообщество. Это не набор отдельных недостатков, а система.",
+   "title": "PHP: фрактал плохого дизайна",
+   "url": "https://habr.com/ru/articles/142140/"
+  },
+  {
+   "id": "А6",
+   "topic": "Язык",
+   "thesis": "PHP создан, чтобы умирать: модель «обработал запрос и умер» делает его плохим выбором для демонов и фоновых процессов.",
+   "title": "PHP создан, чтобы умирать",
+   "url": "https://habr.com/ru/articles/179399/"
+  },
+  {
+   "id": "А7",
+   "topic": "Язык",
+   "thesis": "Низкий порог входа PHP — его достоинство, а не недостаток: логика просыпается даже у тех, кто иначе писал бы только говнокод.",
+   "title": "Выбираем бэкенд в 2026 (PHP, Dart и C++ Drogon)",
+   "url": "https://habr.com/ru/articles/1083436/"
+  },
+  {
+   "id": "А8",
+   "topic": "Язык",
+   "thesis": "Хуки свойств PHP 8.4 делают геттеры и сеттеры ненужными.",
+   "title": "Хуки свойств в PHP: геттеры и сеттеры не нужны",
+   "url": "https://habr.com/ru/companies/otus/articles/978500/"
+  },
+  {
+   "id": "А9",
+   "topic": "Язык",
+   "thesis": "Веб-приложение можно строить без HTML-шаблонов вообще: только классами, как в десктопном приложении, с одними переменными в PHP и JavaScript.",
+   "title": "Я потратил 10 лет на создание легкого PHP фреймворка для разработки WEB-приложений",
+   "url": "https://habr.com/ru/articles/1024496/"
+  },
+  {
+   "id": "А10",
+   "topic": "Язык",
+   "thesis": "switch и match действительно работают иначе, чем if/else: под капотом это разные наборы опкодов, и выбор конструкции — не только дело вкуса.",
+   "title": "If else VS switch case VS match — разбираем на уровне opcodes",
+   "url": "https://habr.com/ru/articles/1013476/"
+  },
+  {
+   "id": "А11",
+   "topic": "Собеседования",
+   "thesis": "Вопросы про тонкости языка на собеседовании бессмысленны: их знает только тот, кто готовился к собеседованию, а не тот, кто работает.",
+   "title": "Хватит спрашивать у синьоров джуниорские вопросы на собеседованиях",
+   "url": "https://habr.com/ru/articles/932342/"
+  },
+  {
+   "id": "А12",
+   "topic": "Собеседования",
+   "thesis": "Синьор — не специалист одной технологии: он соберёт проект на любом языке, поэтому спрашивать надо не про язык.",
+   "title": "Хватит спрашивать у синьоров джуниорские вопросы на собеседованиях",
+   "url": "https://habr.com/ru/articles/932342/"
+  },
+  {
+   "id": "А13",
+   "topic": "Собеседования",
+   "thesis": "Резюме без высшего образования можно отклонять сразу: фильтр по диплому при найме разработчика — нормальная практика.",
+   "title": "Базовое программирование, или Почему джуны не могут пройти к нам собеседование",
+   "url": "https://habr.com/ru/articles/863922/"
+  },
+  {
+   "id": "А14",
+   "topic": "Собеседования",
+   "thesis": "Тестовое задание ничего не гарантирует: его проходят те, кто вживую не может решить простую задачку. Без лайв-кодинга на собеседовании не обойтись.",
+   "title": "Базовое программирование, или Почему джуны не могут пройти к нам собеседование",
+   "url": "https://habr.com/ru/articles/863922/"
+  },
+  {
+   "id": "А15",
+   "topic": "Собеседования",
+   "thesis": "Сопроводительное письмо не влияет на результат отклика: разницы между откликами с письмом и без — нет.",
+   "title": "Исследование влияния сопроводительного письма на приглашение к собеседованию. Или как я",
+   "url": "https://habr.com/ru/articles/836634/"
+  },
+  {
+   "id": "А16",
+   "topic": "Собеседования",
+   "thesis": "Когда время ограничено, лучше сделать работающий прототип с понятным кодом, чем идеальную систему, которую не успеешь закончить.",
+   "title": "Админ vs студент: разбор тестового задания — сервис консультаций на Laravel за неделю",
+   "url": "https://habr.com/ru/companies/ruvds/articles/983692/"
+  },
+  {
+   "id": "А17",
+   "topic": "Архитектура",
+   "thesis": "ORM замедляет разработку: пока разберёшься с её магией, проще написать запрос руками.",
+   "title": "Ask HN: Raw SQL vs. ORM?",
+   "url": "https://news.ycombinator.com/item?id=16809620"
+  },
+  {
+   "id": "А18",
+   "topic": "Архитектура",
+   "thesis": "Синглтоны — зло: статические вызовы скрывают зависимости и делают код нетестируемым.",
+   "title": "Static Methods vs. Singletons vs. Dependency Injection in PHP (r/PHP)",
+   "url": "https://www.reddit.com/r/PHP/comments/10eeod/static_methods_vs_singletons_vs_dependency"
+  },
+  {
+   "id": "А19",
+   "topic": "Архитектура",
+   "thesis": "Service Locator — антипаттерн: он прячет реальные зависимости класса.",
+   "title": "What makes the Service Locator pattern bad? (r/PHP)",
+   "url": "https://www.reddit.com/r/PHP/comments/djf770/what_makes_the_service_locator_pattern_bad"
+  },
+  {
+   "id": "А20",
+   "topic": "Архитектура",
+   "thesis": "Laravel considered harmful: magic-методы и глобальный state — враги чистого кода.",
+   "title": "Laravel considered harmful (r/PHP)",
+   "url": "https://www.reddit.com/r/PHP/comments/131t2k1/laravel_considered_harmful"
+  },
+  {
+   "id": "А21",
+   "topic": "Архитектура",
+   "thesis": "UseCase-классы делают приложение понятным: система описывается через явные бизнес-сценарии, а не через Service, Manager и Helper.",
+   "title": "UseCase или как описывать бизнес-процессы в коде",
+   "url": "https://habr.com/ru/articles/1012988/"
+  },
+  {
+   "id": "А22",
+   "topic": "Архитектура",
+   "thesis": "Один класс на одну таблицу — устаревшее предположение: сущность раздувается полями, которые нужны только одному процессу.",
+   "title": "Что будет, если убрать из ORM предположение «одна таблица — одна entity»?",
+   "url": "https://habr.com/ru/articles/1059492/"
+  },
+  {
+   "id": "А23",
+   "topic": "Архитектура",
+   "thesis": "Учебные примеры паттернов ломают SOLID: фабрика с switch внутри — не паттерн, а развилка, которую придётся менять с каждым новым типом.",
+   "title": "Как учебные примеры Factory Method ломают SOLID",
+   "url": "https://habr.com/ru/companies/bitrix/articles/1051738/"
+  },
+  {
+   "id": "А24",
+   "topic": "Архитектура",
+   "thesis": "Свой воркер с корутинами вместо Horizon того стоит: таймаут-параметр в Horizon — иллюзия, и в высоконагруженном проекте это выливается в двойную обработку задач.",
+   "title": "Thrun: как я устал от Horizon и написал свой многопоточный воркер с корутинами",
+   "url": "https://habr.com/ru/articles/1051554/"
+  },
+  {
+   "id": "А25",
+   "topic": "Язык",
+   "thesis": "«Hello, world» на PHP — уже не одна строка: чтобы сделать «по-настоящему», нужны Composer, автозагрузка и куча инфраструктуры.",
+   "title": "«Hello, (real) world!» на php в 2017 году",
+   "url": "https://habr.com/ru/articles/322170/"
+  },
+  {
+   "id": "А26",
+   "topic": "Инструменты",
+   "thesis": "Правила для ИИ-агента в CLAUDE.md — это пожелания, а не защита: архитектурные договорённости должны быть контрактом, который машина не может нарушить (deptrac в CI).",
+   "title": "LLM говнокодит не хуже людей. Только быстрее",
+   "url": "https://habr.com/ru/articles/1058064/"
+  },
+  {
+   "id": "А28",
+   "topic": "Карьера",
+   "thesis": "Сайт пиццерии на Laravel, React и Swagger — это инженерный перебор: такое надо писать на Wordpress.",
+   "title": "Сайт сына маминой подруги",
+   "url": "https://habr.com/ru/articles/557678/"
+  },
+  {
+   "id": "А29",
+   "topic": "Карьера",
+   "thesis": "«Сайт сделал сын маминой подруги» — это проблема, а не удача: заказчик получает качество по нерыночной цене, а потом требует того же от штатных разработчиков за меньшие деньги.",
+   "title": "Сайт сына маминой подруги",
+   "url": "https://habr.com/ru/articles/557678/"
+  },
+  {
+   "id": "А30",
+   "topic": "Карьера",
+   "thesis": "Битрикс — плохой выбор для разработчика: год работы с ним даёт меньше навыков, чем год с Symfony.",
+   "title": "Исповедь Битрикс хейтера",
+   "url": "https://habr.com/ru/articles/282333/"
+  },
+  {
+   "id": "А31",
+   "topic": "Инструменты",
+   "thesis": "Copilot для PHP больше мешает, чем помогает: на простом коде автокомплит быстрее, на сложном — модель ошибается.",
+   "title": "Я перестал использовать Copilot после 2 месяцев. И вот почему",
+   "url": "https://habr.com/ru/articles/831140/"
+  },
+  {
+   "id": "А32",
+   "topic": "Инструменты",
+   "thesis": "LLM пишут говнокод не хуже людей, только быстрее: классическая архитектура (SOLID, DDD) из-за этого стала важнее, а не устарела.",
+   "title": "LLM говнокодит не хуже людей. Только быстрее",
+   "url": "https://habr.com/ru/articles/1058064/"
+  },
+  {
+   "id": "А33",
+   "topic": "Инструменты",
+   "thesis": "Компания не получит прироста от Claude Code и Codex, пока знания о проекте лежат в маркдаунах на ноутбуках сотрудников.",
+   "title": "Почему Claude Code и Codex не ускоряют команду: у компании нет общей памяти",
+   "url": "https://habr.com/ru/articles/1043734/"
+  },
+  {
+   "id": "А34",
+   "topic": "Инструменты",
+   "thesis": "Laravel переписан на Rust за два месяца с помощью ИИ-агентов: если код всё чаще пишут и читают агенты, удобство языка для человека перестаёт быть аргументом при выборе стека.",
+   "title": "Письмо Тейлора Отвелла: зачем Laravel понадобился Rust и что будет с PHP",
+   "url": "https://habr.com/ru/companies/hexlet/articles/1114924/"
+  },
+  {
+   "id": "А35",
+   "topic": "Безопасность",
+   "thesis": "Шифровать пароль на клиенте перед отправкой — обязательная практика: TLS терминируется на балансировщике, дальше пароль идёт открытым текстом.",
+   "title": "Пожалуйста, зашифруй мой пароль",
+   "url": "https://habr.com/ru/articles/1094202/"
+  },
+  {
+   "id": "А36",
+   "topic": "Безопасность",
+   "thesis": "Ограничение bcrypt в 72 байта — не проблема стойкости: атакующему обрезка ничего не даёт, а проблемы начинаются только при миграции и с менеджерами паролей.",
+   "title": "Пользователь придумал пароль из 100 символов. От 28 из них ваша проверка не зависит",
+   "url": "https://habr.com/ru/articles/1076402/"
+  },
+  {
+   "id": "А37",
+   "topic": "Безопасность",
+   "thesis": "Soft delete в PostgreSQL без partial index — мина: уникальность не учитывает удалённые записи, и повторно создать запись нельзя.",
+   "title": "Как я уронил прод на полтора часа (и при чем тут soft delete и partial index)",
+   "url": "https://habr.com/ru/companies/skyeng/articles/802191/"
+  },
+  {
+   "id": "А38",
+   "topic": "Инструменты",
+   "thesis": "Вопрос на собеседовании «расскажи о крупнейшем фейле в карьере» ничего не говорит о кандидате — его можно убирать.",
+   "title": "Как я уронил прод на полтора часа (и при чем тут soft delete и partial index)",
+   "url": "https://habr.com/ru/companies/skyeng/articles/802191/"
+  },
+  {
+   "id": "А39",
+   "topic": "Архитектура",
+   "thesis": "В 2026 году PHP всё ещё отличный выбор для бэкенда, и споры о его смерти — мемы, не инженерный анализ.",
+   "title": "Выбираем бэкенд в 2026 (PHP, Dart и C++ Drogon)",
+   "url": "https://habr.com/ru/articles/1083436/"
+  },
+  {
+   "id": "А40",
+   "topic": "Язык",
+   "thesis": "Фразу «я пишу на PHP» лучше произносить шёпотом: насмешки над языком не утихают десятилетиями, и с этим бесполезно спорить.",
+   "title": "Как PHP превратился в героя мемов и пережил все свои «похороны»",
+   "url": "https://habr.com/ru/articles/1071378/"
+  }
+ ],
+ "what_prints": [
+  {
+   "id": "Б1",
+   "topic": "Числа",
+   "code": "var_dump(0.1 + 0.2 == 0.3);",
+   "options": [
+    "bool(true)",
+    "bool(false)",
+    "float(0.3)",
+    "PHP Fatal error"
+   ],
+   "correct": 1,
+   "explanation": "0.1 + 0.2 даёт 0.30000000000000004: в двоичной записи эти дроби бесконечные, накопилась погрешность."
+  },
+  {
+   "id": "Б2",
+   "topic": "Сравнение",
+   "code": "$a = '1e3';\n$b = '1000';\nvar_dump($a == $b, $a === $b);",
+   "options": [
+    "bool(true) bool(true)",
+    "bool(false) bool(false)",
+    "bool(true) bool(false)",
+    "bool(false) bool(true)"
+   ],
+   "correct": 2,
+   "explanation": "Обе строки числовые, поэтому == сравнивает их как числа: 1000 == 1000. А === сравнивает уже как строки, и записи различаются."
+  },
+  {
+   "id": "Б3",
+   "topic": "Строки",
+   "code": "$s = 'z';\n$s++;\n$s++;\necho $s;",
+   "options": [
+    "zz",
+    "aa",
+    "ab",
+    "PHP Fatal error"
+   ],
+   "correct": 2,
+   "explanation": "Инкремент строки работает как перенос в системе счисления: z переходит в aa, следующая итерация даёт ab. В PHP 8.5 это устаревшее поведение, но результат прежний."
+  },
+  {
+   "id": "Б4",
+   "topic": "Массивы",
+   "code": "$files = ['img9.png', 'img100.png', 'img2.png', 'img10.png'];\nsort($files);\necho implode(' ', $files);",
+   "options": [
+    "img2.png img9.png img10.png img100.png",
+    "img10.png img100.png img2.png img9.png",
+    "img9.png img10.png img100.png img2.png",
+    "img2.png img10.png img9.png img100.png"
+   ],
+   "correct": 1,
+   "explanation": "sort() без флагов сравнивает элементы как строки: 'img10' < 'img2', потому что символ '1' идёт раньше '2'."
+  },
+  {
+   "id": "Б5",
+   "topic": "Массивы",
+   "code": "$a = [0, '0', false, null, 1, '0.0'];\nprint_r(array_filter($a));",
+   "options": [
+    "Останется только [4] => 1",
+    "Останутся [4] => 1 и [5] => 0.0",
+    "Останутся [1] => '0' и [4] => 1",
+    "Массив останется без изменений"
+   ],
+   "correct": 1,
+   "explanation": "array_filter без callback убирает всё, что приводится к false: 0, '0', false, null. Строка '0.0' считается истинной и остаётся — в print_r она отображается как 0.0."
+  },
+  {
+   "id": "Б6",
+   "topic": "Ссылки",
+   "code": "$a = [1, 2, 3];\nforeach ($a as &$v) {}\nforeach ($a as $v) {}\nprint_r($a);",
+   "options": [
+    "[1, 2, 3]",
+    "[1, 2, 2]",
+    "[2, 2, 2]",
+    "PHP Warning: Undefined variable"
+   ],
+   "correct": 1,
+   "explanation": "После первого foreach $v всё ещё ссылается на последний элемент. Во втором цикле каждая итерация перезаписывает его: последней записью станет 2."
+  },
+  {
+   "id": "Б7",
+   "topic": "Массивы",
+   "code": "$a = ['1' => 'a', 1 => 'b', '01' => 'c', true => 'e'];\necho count($a), ' ', implode(',', $a);",
+   "options": [
+    "4 a,b,c,e",
+    "3 a,c,e",
+    "2 e,c",
+    "PHP Fatal error: duplicate key"
+   ],
+   "correct": 2,
+   "explanation": "Ключи '1', 1 и true — это один и тот же ключ, последние перезаписывают первые. Ключ '01' остаётся строкой."
+  },
+  {
+   "id": "Б8",
+   "topic": "Логика",
+   "code": "var_dump(empty('0'), empty('0.0'), (bool)'false');",
+   "options": [
+    "bool(true) bool(false) bool(true)",
+    "bool(true) bool(true) bool(false)",
+    "bool(false) bool(false) bool(true)",
+    "bool(true) bool(true) bool(true)"
+   ],
+   "correct": 0,
+   "explanation": "empty('0') — истина, потому что строка '0' считается ложной. '0.0' и 'false' — непустые строки, они истинны."
+  },
+  {
+   "id": "Б9",
+   "topic": "Операторы",
+   "code": "$a = ['x' => 0, 'y' => null];\necho $a['x'] ?? 'A', '|', $a['x'] ?: 'B', '|', $a['y'] ?? 'C', '|', $a['z'] ?? 'D';",
+   "options": [
+    "0|B|C|D",
+    "A|A|C|D",
+    "0|0|C|D",
+    "A|B|C|D"
+   ],
+   "correct": 0,
+   "explanation": "?? проверяет только null, поэтому для нуля возвращает сам ноль. ?: проверяет ложность, поэтому ноль заменяется на 'B'."
+  },
+  {
+   "id": "Б10",
+   "topic": "Приоритеты",
+   "code": "echo '1' + '2' . '3';",
+   "options": [
+    "33",
+    "6",
+    "123",
+    "PHP Fatal error"
+   ],
+   "correct": 0,
+   "explanation": "+ сильнее конкатенации: сначала '1' + '2' = 3, затем к результату приклеивается '3'."
+  },
+  {
+   "id": "Б11",
+   "topic": "Даты",
+   "code": "echo (new DateTime('2026-01-31'))->modify('+1 month')->format('Y-m-d');",
+   "options": [
+    "2026-02-28",
+    "2026-03-03",
+    "2026-02-28 с PHP Warning",
+    "PHP Fatal error: invalid date"
+   ],
+   "correct": 1,
+   "explanation": "31 января + 1 месяц = 31 февраля, которого не существует. PHP не укорачивает до конца месяца, а переходит в переполнение: 3 марта."
+  },
+  {
+   "id": "Б12",
+   "topic": "Объекты",
+   "code": "$d = new DateTime('2026-01-01');\n$d2 = $d;\n$d2->modify('+1 day');\necho $d->format('Y-m-d');",
+   "options": [
+    "2026-01-01",
+    "2026-01-02",
+    "PHP Fatal error: object copy",
+    "2026-01-01 и PHP Notice"
+   ],
+   "correct": 1,
+   "explanation": "Объекты в PHP передаются по дескриптору (по сути по ссылке). $d2 и $d указывают на один объект, поэтому изменится и исходный."
+  },
+  {
+   "id": "Б13",
+   "topic": "Строки",
+   "code": "echo str_replace(['a', 'b', 'c'], ['b', 'c', 'a'], 'abc'), ' | ', strtr('abc', 'abc', 'bca');",
+   "options": [
+    "bca | bca",
+    "aaa | bca",
+    "bca | aaa",
+    "cba | cba"
+   ],
+   "correct": 1,
+   "explanation": "str_replace выполняет замены по очереди: a→b, затем эти b→c, затем c→a. В итоге всё становится 'a'. strtr заменяет по исходной строке и даёт bca."
+  },
+  {
+   "id": "Б14",
+   "topic": "Приведение типов",
+   "code": "var_dump((int)'1e2', intval('0x1A'), (int)' 42', (int)'12.9');",
+   "options": [
+    "int(100) int(0) int(42) int(12)",
+    "int(1) int(26) int(0) int(12)",
+    "int(100) int(26) int(42) int(13)",
+    "int(1) int(0) int(0) int(12)"
+   ],
+   "correct": 0,
+   "explanation": "(int)'1e2' понимает научную запись и даёт 100. intval('0x1A') не понимает шестнадцатеричную запись и даёт 0. Пробелы в начале не мешают, дробная часть отбрасывается."
+  },
+  {
+   "id": "Б15",
+   "topic": "Условия",
+   "code": "switch (0) {\n    case 'a':  echo 'A';\n    case null: echo 'N'; break;\n    default:   echo 'D';\n}\nswitch ('a') {\n    case 0: echo '0'; break;\n    default: echo 'def';\n}",
+   "options": [
+    "Ndef",
+    "AD",
+    "N0",
+    "Ddef"
+   ],
+   "correct": 0,
+   "explanation": "switch сравнивает нестрого: 0 == 'a' в PHP 8 уже ложь, поэтому первая ветка пропускается, а 0 == null — истина, печатается N и срабатывает break."
+  },
+  {
+   "id": "Б16",
+   "topic": "Массивы",
+   "code": "var_dump(in_array(0, ['admin', 'user']), in_array('1e3', ['1000']));",
+   "options": [
+    "bool(false) bool(true)",
+    "bool(true) bool(true)",
+    "bool(false) bool(false)",
+    "bool(true) bool(false)"
+   ],
+   "correct": 0,
+   "explanation": "in_array без третьего аргумента сравнивает нестрого. В PHP 8 строка 'admin' больше не равна нулю, а вот '1e3' и '1000' — числовые строки, они равны."
+  },
+  {
+   "id": "Б17",
+   "topic": "Числа",
+   "code": "var_dump(floor((0.1 + 0.7) * 10), round(0.285, 2));",
+   "options": [
+    "float(8) float(0.29)",
+    "float(7) float(0.29)",
+    "float(8) float(0.28)",
+    "float(7) float(0.28)"
+   ],
+   "correct": 1,
+   "explanation": "(0.1 + 0.7) * 10 на самом деле равно 7.999999999999999, и floor() честно даёт 7. round() же округляет 0.28499999… вверх к 0.29."
+  },
+  {
+   "id": "Б18",
+   "topic": "Многобайтовые строки",
+   "code": "$s = 'привет';\necho strlen($s), ' ', mb_strlen($s), ' ', ucfirst($s);",
+   "options": [
+    "12 6 привет",
+    "12 12 Привет",
+    "6 12 привет",
+    "6 6 привет"
+   ],
+   "correct": 0,
+   "explanation": "strlen считает байты: кириллица в UTF-8 занимает по 2 байта, выходит 12. ucfirst не умеет многобайтовые строки и оставляет слово как есть."
+  },
+  {
+   "id": "Б19",
+   "topic": "ООП",
+   "code": "class A {\n    public static function who(): string { return self::class; }\n    public static function late(): string { return static::class; }\n}\nclass B extends A {}\necho B::who(), ' ', B::late();",
+   "options": [
+    "A B",
+    "B B",
+    "A A",
+    "PHP Fatal error: cannot call static"
+   ],
+   "correct": 0,
+   "explanation": "self:: привязывается к классу, где метод написан, то есть к A. static:: разрешается поздно, в контексте вызова — B."
+  },
+  {
+   "id": "Б20",
+   "topic": "ООП",
+   "code": "class Addr { public string $city = 'Воронеж'; }\nclass User { public Addr $addr; }\n$u = new User();\n$u->addr = new Addr();\n$c = clone $u;\n$c->addr->city = 'Москва';\necho $u->addr->city;",
+   "options": [
+    "Воронеж",
+    "Москва",
+    "PHP Fatal error",
+    "Воронеж и PHP Notice"
+   ],
+   "correct": 1,
+   "explanation": "clone копирует объект поверхностно: вложенный объект Addr остаётся общим, и его изменение видно через обоих родителей."
+  },
+  {
+   "id": "Б21",
+   "topic": "Генераторы",
+   "code": "function gen() { yield 1; yield 2; }\nvar_dump(count(gen()));",
+   "options": [
+    "int(2)",
+    "int(0)",
+    "PHP Fatal error: Generator is not Countable",
+    "bool(false)"
+   ],
+   "correct": 2,
+   "explanation": "Генератор ничего не считает заранее, он не реализует Countable. count() от Generator кидает TypeError."
+  },
+  {
+   "id": "Б22",
+   "topic": "Числа",
+   "code": "echo 0.1 + 0.2, ' ', json_encode(0.1 + 0.2);",
+   "options": [
+    "0.3 0.30000000000000004",
+    "0.3 0.3",
+    "0.30000000000000004 0.30000000000000004",
+    "0.30000000000000004 0.3"
+   ],
+   "correct": 0,
+   "explanation": "echo печатает число с точностью 14 знаков, поэтому кажется, что всё хорошо. json_encode использует serialize_precision=-1 и показывает все 17 значащих цифр."
+  },
+  {
+   "id": "Б23",
+   "topic": "Массивы",
+   "code": "$byId = [10 => 'x', 20 => 'y'];\n$more = [30 => 'z'];\nprint_r(array_merge($byId, $more));",
+   "options": [
+    "Массив с ключами 10, 20, 30",
+    "Массив с ключами 0, 1, 2",
+    "PHP Fatal error: key conflict",
+    "Массив с ключами 10, 20, 30, но по возрастанию"
+   ],
+   "correct": 1,
+   "explanation": "array_merge перенумеровывает числовые ключи с нуля. Строковые ключи при этом сохраняются."
+  },
+  {
+   "id": "Б24",
+   "topic": "Исключения",
+   "code": "function f(): int {\n    try { return 1; } finally { return 2; }\n}\necho f();",
+   "options": [
+    "1",
+    "2",
+    "PHP Fatal error",
+    "1 и PHP Notice"
+   ],
+   "correct": 1,
+   "explanation": "finally выполняется всегда. Если внутри него есть свой return, он перекрывает return из try или catch."
+  },
+  {
+   "id": "Б25",
+   "topic": "Исключения",
+   "code": "function g(): void {\n    try { echo 't'; throw new RuntimeException('boom'); }\n    catch (LogicException) { echo 'c'; }\n    finally { echo 'f'; }\n}\ng();",
+   "options": [
+    "tf, затем необработанное RuntimeException",
+    "tcf, затем необработанное RuntimeException",
+    "tf, сценарий продолжит работу",
+    "PHP Fatal error: wrong catch type"
+   ],
+   "correct": 0,
+   "explanation": "RuntimeException не наследует LogicException, поэтому catch не срабатывает. finally выполняется в любом случае — печатается t и f, и только потом исключение всплывает как необработанное."
+  },
+  {
+   "id": "Б26",
+   "topic": "Массивы",
+   "code": "$roles = ['user', 'admin'];\n$role = array_search('user', $roles);\nvar_dump($role ? 'found' : 'not found');",
+   "options": [
+    "string(9) \"found\"",
+    "string(9) \"not found\"",
+    "int(0)",
+    "PHP Warning: ambiguous return"
+   ],
+   "correct": 1,
+   "explanation": "array_search вернул 0 — индекс первого элемента. 0 приводится к false, поэтому условие считает, что ничего не нашли."
+  },
+  {
+   "id": "Б27",
+   "topic": "Числа",
+   "code": "var_dump(round(2.5), round(-2.5), round(0.5));",
+   "options": [
+    "float(3) float(-3) float(1)",
+    "float(2) float(-2) float(0)",
+    "float(3) float(-2) float(1)",
+    "float(2) float(-3) float(0)"
+   ],
+   "correct": 0,
+   "explanation": "round() округляет половины от нуля: 2.5 → 3, −2.5 → −3, 0.5 → 1. Это не банковское округление."
+  },
+  {
+   "id": "Б28",
+   "topic": "Функции",
+   "code": "function c() { static $n = 0; return ++$n; }\necho c(), c(), c();",
+   "options": [
+    "123",
+    "111",
+    "000",
+    "PHP Fatal error: static in function"
+   ],
+   "correct": 0,
+   "explanation": "static-переменная живёт между вызовами функции и сохраняет значение: 1, 2, 3."
+  },
+  {
+   "id": "Б29",
+   "topic": "Массивы",
+   "code": "$tags = ['php', 'go', 'php', 'go', 'php'];\n$counts = array_count_values($tags);\narsort($counts);\necho key($counts);",
+   "options": [
+    "php",
+    "go",
+    "PHP Fatal error",
+    "phpgo"
+   ],
+   "correct": 0,
+   "explanation": "array_count_values считает php трижды, go дважды. arsort сортирует по убыванию значений, и внутренний указатель массива оказывается на php."
+  },
+  {
+   "id": "Б30",
+   "topic": "Приоритеты",
+   "code": "$a = [1, 2, 3];\nlist($first, , $third) = $a;\necho $first + $third, ' ', count($a);",
+   "options": [
+    "4 3",
+    "1 3",
+    "PHP Fatal error: list() cannot skip",
+    "3 2"
+   ],
+   "correct": 0,
+   "explanation": "list() пропускает второй элемент, $first = 1, $third = 3, сумма 4. Исходный массив не меняется."
+  }
+ ],
+ "bug_line": [
+  {
+   "id": "В1",
+   "title": "Скидка на корзину",
+   "code": "function applyDiscount(array $cart, int $percent): array\n{\n    foreach ($cart as $i => $item) {\n        $cart[$i]['price'] = $item['price'] * (100 - $percent);\n    }\n    return $cart;\n}\n$cart = [['name' => 'Кофе', 'price' => 250], ['name' => 'Чай', 'price' => 120]];\nprint_r(applyDiscount($cart, 20));",
+   "bugline": 4,
+   "explanation": "Процент не делится на 100: при скидке 20% цена умножается на 80 вместо 0.8. Кофе за 250 рублей становится ценой 20 000."
+  },
+  {
+   "id": "В2",
+   "title": "Проверка домена",
+   "code": "function isAllowedHost(string $url): bool\n{\n    return str_starts_with($url, 'https://example.com');\n}\nvar_dump(isAllowedHost('https://example.com.evil.io/phish'));",
+   "bugline": 3,
+   "explanation": "Проверка по префиксу пропускает любой домен, начинающийся с нужной строки: example.com.evil.io тоже «начинается» с example.com."
+  },
+  {
+   "id": "В3",
+   "title": "Счётчик",
+   "code": "class Counter\n{\n    private int $count = 0;\n\n    public function increment(): void\n    {\n        $this->count = $this->count++;\n    }\n\n    public function get(): int\n    {\n        return $this->count;\n    }\n}\n$c = new Counter();\n$c->increment();\n$c->increment();\necho $c->get();",
+   "bugline": 7,
+   "explanation": "$this->count++ сначала возвращает старое значение, и присваивание затирает инкремент. Счётчик навсегда остаётся нулём."
+  },
+  {
+   "id": "В4",
+   "title": "Кто администратор",
+   "code": "$user = (object) ['role' => 'user'];\n$banned = false;\nif ($user->role = 'admin') {\n    $banned = true;\n}\nvar_dump($banned, $user->role);",
+   "bugline": 3,
+   "explanation": "В условии стоит присваивание вместо сравнения. Роль перезаписывается на admin, и условие всегда истинно."
+  },
+  {
+   "id": "В5",
+   "title": "Цена кофе",
+   "code": "$prices = ['coffee' => 250, 'tea' => 120];\nsort($prices);\necho $prices['coffee'];",
+   "bugline": 2,
+   "explanation": "sort() перекладывает массив с числовыми ключами 0 и 1, строковые ключи при этом теряются."
+  },
+  {
+   "id": "В6",
+   "title": "Права на редактирование",
+   "code": "function canEdit(string $role): bool\n{\n    $editorRoles = ['editor', 'admin'];\n    return (bool) array_search($role, $editorRoles);\n}\nvar_dump(canEdit('editor'), canEdit('admin'), canEdit('guest'));",
+   "bugline": 4,
+   "explanation": "array_search возвращает индекс найденного элемента. Индекс 0 приводится к false, поэтому роль editor почему-то не проходит проверку."
+  },
+  {
+   "id": "В7",
+   "title": "Экранирование",
+   "code": "function escape(string $s): string\n{\n    return str_replace(['<', '&'], ['&lt;', '&amp;'], $s);\n}\necho escape('a & b < c');",
+   "bugline": 3,
+   "explanation": "Замены выполняются по очереди, и вторая замена обрабатывает результат первой: & → &amp;, затем & внутри &lt; тоже экранируется. На выходе двойное экранирование."
+  },
+  {
+   "id": "В8",
+   "title": "Очистка имени",
+   "code": "function cleanName(string $name): string\n{\n    return preg_replace('/[^a-zA-Z ]/', '', $name);\n}\necho cleanName('Иван Петров');",
+   "bugline": 3,
+   "explanation": "Регулярка оставляет только латиницу и пробел: кириллица вырезается целиком. Нужен модификатор u и диапазон кириллицы."
+  },
+  {
+   "id": "В9",
+   "title": "Последний символ",
+   "code": "function lastChar(string $s): string\n{\n    return substr($s, -1, strlen($s) - 2);\n}\necho lastChar('Привет');",
+   "bugline": 3,
+   "explanation": "substr работает с байтами: -1 берёт последний байт строки, а буква «т» в UTF-8 занимает два байта. На выходе половина символа. Нужен mb_substr."
+  },
+  {
+   "id": "В10",
+   "title": "Повтор попытки",
+   "code": "function retry(callable $fn, int $attempts = 3): mixed\n{\n    for ($i = 1; $i <= $attempts; $i++) {\n        try {\n            return $fn();\n        } catch (RuntimeException) {\n            continue;\n        }\n    }\n    throw new RuntimeException('all attempts failed');\n}\n$tries = 0;\necho retry(function () use (&$tries) {\n    $tries++;\n    if ($tries < 3) { throw new DomainException('tmp'); }\n    return \"ok on $tries\";\n});",
+   "bugline": 6,
+   "explanation": "Ловится RuntimeException, а функция бросает DomainException — это разные ветки исключений. Повтор не происходит, первая же ошибка вылетает наружу."
+  },
+  {
+   "id": "В11",
+   "title": "Пагинация",
+   "code": "function paginate(array $items, int $page, int $perPage = 10): array\n{\n    $offset = ($page - 1) * $perPage;\n    return array_slice($items, $offset);\n}\n$items = range(1, 35);\necho implode(',', paginate($items, 2));",
+   "bugline": 4,
+   "explanation": "array_slice без третьего аргумента возвращает всё до конца массива: вторая «страница» выдаёт элементы с 11-го по 35-й."
+  },
+  {
+   "id": "В12",
+   "title": "Списание с баланса",
+   "code": "$balance = 10.0;\nfor ($i = 0; $i < 100; $i++) {\n    if ($balance - 0.1 >= 0) {\n        $balance -= 0.1;\n    } else {\n        echo \"стоп на итерации $i, остаток: $balance\\n\";\n        break;\n    }\n}\necho \"остаток: $balance\\n\";",
+   "bugline": 3,
+   "explanation": "Сравнение дробных чисел: 10.0 минус 0.1 сто раз не даёт ровно 0, а 1.88E-14, поэтому последнее списание проходит, хотя денег уже нет. Для денег нужны целые копейки или библиотека вроде brick/money."
+  }
+ ]
+}

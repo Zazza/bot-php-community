@@ -7,84 +7,70 @@ import (
 	"time"
 
 	"github.com/robfig/cron/v3"
-	"phpbot/internal/messages"
 )
 
-type window struct {
-	start int
-	end   int
-}
+// Окна постинга и правило тишины — как в прежней викторине.
+type window struct{ start, end int }
 
-func (w window) String() string {
-	return fmt.Sprintf("%02d:00-%02d:00", w.start, w.end)
-}
+func (w window) String() string { return fmt.Sprintf("%02d:00-%02d:00", w.start, w.end) }
 
 var defaultWindows = []window{{10, 13}, {15, 17}}
 
+const silenceThreshold = 2 * time.Hour
+
 type schedCfg struct {
-	silence    time.Duration
 	windows    []window
+	silence    time.Duration
 	onCallDays []time.Weekday
 }
 
-var defaultSchedCfg = schedCfg{
-	silence: 2 * time.Hour,
-	windows: defaultWindows,
-}
-
+// Scheduler — два тика: постинг в окнах по тишина-триггеру и итоги по сроку.
 type Scheduler struct {
 	q    *Quiz
-	msgs *messages.Repository
+	msgs silenceCounter
 	repo *Repository
 	cfg  schedCfg
 	cron *cron.Cron
 }
 
-func NewScheduler(q *Quiz, msgs *messages.Repository, repo *Repository, onCallDays []time.Weekday) *Scheduler {
-	cfg := defaultSchedCfg
-	cfg.onCallDays = onCallDays
-	return &Scheduler{q: q, msgs: msgs, repo: repo, cfg: cfg}
+// silenceCounter — часть messages.Repository, нужная тишина-триггеру.
+type silenceCounter interface {
+	CountSince(ctx context.Context, chatID int64, since time.Time) (int, error)
 }
 
-func windowsFor(day time.Weekday, cfg schedCfg) []window {
-	if len(cfg.windows) == 0 {
-		return cfg.windows
-	}
-	for _, d := range cfg.onCallDays {
-		if d == day {
-			return cfg.windows[:1]
-		}
-	}
-	return cfg.windows
+// NewScheduler создаёт Scheduler. onCallDays — дни «Дежурства» (тогда только утреннее окно).
+func NewScheduler(q *Quiz, msgs silenceCounter, repo *Repository, onCallDays []time.Weekday) *Scheduler {
+	return &Scheduler{q: q, msgs: msgs, repo: repo,
+		cfg: schedCfg{windows: defaultWindows, silence: silenceThreshold, onCallDays: onCallDays}}
 }
 
-func windowFor(hour int, ws []window) (window, bool) {
-	for _, w := range ws {
-		if hour >= w.start && hour < w.end {
-			return w, true
-		}
-	}
-	return window{}, false
-}
-
-func (s *Scheduler) Start(ctx context.Context, spec string) error {
+// Start запускает тики. checkSpec — постинг, resolveSpec — итоги.
+func (s *Scheduler) Start(ctx context.Context, checkSpec, resolveSpec string) error {
 	c := cron.New()
-	_, err := c.AddFunc(spec, func() {
-		bg, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	add := func(spec string, fn func()) error {
+		if _, err := c.AddFunc(spec, fn); err != nil {
+			return fmt.Errorf("add cron func %q: %w", spec, err)
+		}
+		return nil
+	}
+	if err := add(checkSpec, func() {
+		bg, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
 		s.tick(bg)
-	})
-	if err != nil {
-		return fmt.Errorf("add cron func: %w", err)
+	}); err != nil {
+		return err
+	}
+	if err := add(resolveSpec, func() {
+		bg, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+		defer cancel()
+		s.q.resolveDue(bg, time.Now())
+	}); err != nil {
+		return err
 	}
 	c.Start()
 	s.cron = c
-	days := make([]string, 0, len(s.cfg.onCallDays))
-	for _, d := range s.cfg.onCallDays {
-		days = append(days, d.String())
-	}
-	slog.Info("quiz scheduler started", "cron", spec, "silence", s.cfg.silence,
-		"windows", s.cfg.windows, "oncall_days", days)
+	slog.Info("quiz scheduler started", "check", checkSpec, "resolve", resolveSpec,
+		"windows", s.cfg.windows, "summary_after", s.q.cfg.SummaryAfter)
 	return nil
 }
 
@@ -111,23 +97,42 @@ func (s *Scheduler) maybePost(ctx context.Context, chatID int64, now time.Time) 
 	if err != nil {
 		return fmt.Errorf("count recent: %w", err)
 	}
-	if !shouldPost(now, posted, recent == 0, s.cfg) {
+	if !shouldPost(posted, recent) {
 		return nil
 	}
-	return s.q.Post(ctx, chatID)
-}
-
-// shouldPost — чистая функция решения, постить ли квиз сейчас: только в разрешённом
-// окне дня, если в этом окне ещё не постили и чат тих (тишина-триггер: живая беседа
-// важнее квиза, гарантийного поста нет).
-func shouldPost(now time.Time, postedInWindow int, silent bool, cfg schedCfg) bool {
-	_, ok := windowFor(now.Hour(), windowsFor(now.Weekday(), cfg))
-	if !ok {
-		return false
+	if _, err := s.q.Post(ctx, chatID); err != nil {
+		return fmt.Errorf("post quiz: %w", err)
 	}
-	return postedInWindow == 0 && silent
+	return nil
 }
 
+func windowsFor(day time.Weekday, cfg schedCfg) []window {
+	if len(cfg.windows) == 0 {
+		return cfg.windows
+	}
+	for _, d := range cfg.onCallDays {
+		if d == day {
+			return cfg.windows[:1]
+		}
+	}
+	return cfg.windows
+}
+
+func windowFor(hour int, ws []window) (window, bool) {
+	for _, w := range ws {
+		if hour >= w.start && hour < w.end {
+			return w, true
+		}
+	}
+	return window{}, false
+}
+
+// shouldPost — в этом окне ещё не постили и чат тих (живая беседа важнее викторины).
+func shouldPost(postedInWindow, recent int) bool {
+	return postedInWindow == 0 && recent == 0
+}
+
+// Stop останавливает тики.
 func (s *Scheduler) Stop() {
 	if s.cron != nil {
 		s.cron.Stop()
