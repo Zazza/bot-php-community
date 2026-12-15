@@ -36,6 +36,11 @@ func TestDebateVerdictText(t *testing.T) {
 		choice int
 		want   string
 	}{
+		// Регрессия: второй человек, нажавший ту же кнопку, получал «ты здесь один» —
+		// одиночество считалось по числу голосов ПРОТИВНИКОВ, а не по общему числу голосов.
+		{"second voter same side is not alone", voteTally{Agree: 2}, ChoiceAgree, "Пока все на твоей стороне"},
+		{"third voter same side is not alone", voteTally{Agree: 3}, ChoiceAgree, "Пока все на твоей стороне"},
+		{"second voter same side disagree", voteTally{Disagree: 2}, ChoiceDisagree, "Пока все на твоей стороне"},
 		{"alone agree", voteTally{Agree: 1}, ChoiceAgree, "Пока ты здесь один 🙂"},
 		{"alone disagree", voteTally{Disagree: 1}, ChoiceDisagree, "Пока ты здесь один 🙂"},
 		{"majority", voteTally{Agree: 3, Disagree: 1}, ChoiceAgree, "Ты в большинстве"},

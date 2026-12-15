@@ -22,7 +22,8 @@ func debateTallyText(t voteTally) string {
 	return fmt.Sprintf("🔥 Согласны: %d (%d%%)\n🙅 Не согласны: %d (%d%%)", t.Agree, pct(t.Agree), t.Disagree, pct(t.Disagree))
 }
 
-// debateVerdictText — строка «ты в большинстве/меньшинстве» после голоса.
+// debateVerdictText — положение голосующего относительно остальных. «Один» — только когда
+// его голос единственный; далее — единодушие (никто не против), большинство, меньшинство, ничья.
 func debateVerdictText(t voteTally, choice int) string {
 	var mine, other int
 	if choice == ChoiceAgree {
@@ -31,8 +32,10 @@ func debateVerdictText(t voteTally, choice int) string {
 		mine, other = t.Disagree, t.Agree
 	}
 	switch {
-	case other == 0:
+	case t.total() <= 1:
 		return "Пока ты здесь один 🙂"
+	case other == 0:
+		return "Пока все на твоей стороне"
 	case mine > other:
 		return "Ты в большинстве"
 	case mine < other:
